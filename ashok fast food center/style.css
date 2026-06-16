@@ -1,0 +1,110 @@
+/* MOBILE FIRST DESIGN */
+body{
+ margin:0;
+ font-family:system-ui, Arial;
+ background:#0b0b0b;
+ color:white;
+}
+
+/* APP HEADER */
+header{
+ position:sticky;
+ top:0;
+ background:#000;
+ padding:14px;
+ text-align:center;
+ font-size:16px;
+ border-bottom:1px solid #222;
+ z-index:10;
+}
+
+.tagline{
+ font-size:11px;
+ color:#ff3d3d;
+}
+
+.note{
+ font-size:10px;
+ color:#00ffd5;
+}
+
+/* MOBILE SCROLL AREA */
+.container{
+ padding:10px;
+ padding-bottom:90px;
+}
+
+/* FOOD CARD MOBILE STYLE */
+.card{
+ display:flex;
+ align-items:center;
+ background:#151515;
+ border-radius:12px;
+ margin:8px 0;
+ padding:10px;
+ border:1px solid #222;
+}
+
+/* FOOD IMAGE */
+.card img{
+ width:60px;
+ height:60px;
+ border-radius:10px;
+ margin-right:10px;
+}
+
+/* TEXT */
+.info{
+ flex:1;
+}
+
+.info h4{
+ font-size:14px;
+ margin:0;
+}
+
+.info p{
+ font-size:12px;
+ color:#aaa;
+ margin:3px 0;
+}
+
+/* POPULAR BADGE */
+.badge{
+ background:#ff2e2e;
+ padding:2px 6px;
+ border-radius:5px;
+ font-size:9px;
+ margin-left:4px;
+}
+
+/* ADD BUTTON MOBILE */
+.qty button{
+ background:#ff2e2e;
+ border:none;
+ color:white;
+ padding:6px 10px;
+ border-radius:6px;
+ font-size:13px;
+}
+
+/* FLOATING CART BUTTON */
+#cartBtn{
+ position:fixed;
+ bottom:15px;
+ right:15px;
+ background:#ff2e2e;
+ border-radius:50%;
+ padding:15px;
+ font-size:20px;
+ box-shadow:0 0 15px red;
+}
+
+/* SMALL SCREEN IMPROVEMENTS */
+@media(min-width:600px){
+ .card{
+  max-width:500px;
+  margin:auto;
+  margin-bottom:10px;
+ }
+}

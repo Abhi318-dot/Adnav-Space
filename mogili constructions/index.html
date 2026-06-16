@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mogili Constructions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<h1>Mogili Constructions</h1>
+<div class="menu-toggle" onclick="toggleMenu()">☰</div>
+<nav id="nav">
+<a href="#home">Home</a>
+<a href="#services">Services</a>
+<a href="#process">Process</a>
+<a href="#why">Why Us</a>
+<a href="#booking">Booking</a>
+<a href="#reviews">Reviews</a>
+<a href="#faq">FAQ</a>
+<a href="#contact">Contact</a>
+</nav>
+</header>
+
+<section id="home" class="hero">
+<h2>Professional Village Construction Company</h2>
+<p>Strong Buildings • Trusted Work • Affordable Prices</p>
+<button onclick="contactWhatsApp()">whatsapp</button>
+<a href="tel:+919652300706"><button class="callbtn">Call Now</button></a>
+</section>
+
+<section class="stats">
+<div><h3>20+</h3><p>Years Experience</p></div>
+<div><h3>112+</h3><p>Buildings Built</p></div>
+<div><h3>25+</h3><p>Workers</p></div>
+<div><h3>100%</h3><p>Client Trust</p></div>
+</section>
+
+<section id="services">
+<h2>Services</h2>
+<div class="grid">
+<div class="card">🏠 House Construction</div>
+<div class="card">🏗️ Village Buildings</div>
+<div class="card">🔧 Renovations</div>
+<div class="card">📐 Design & Planning</div>
+</div>
+</section>
+
+<section id="process">
+<h2>Our Work Process</h2>
+<div class="grid">
+<div class="card">1️⃣ Site Visit</div>
+<div class="card">2️⃣ Planning & Estimate</div>
+<div class="card">3️⃣ Construction Work</div>
+<div class="card">4️⃣ Final Delivery</div>
+</div>
+</section>
+
+<section id="why">
+<h2>Why Choose Us</h2>
+<div class="grid">
+<div class="card">✅ Strong Materials</div>
+<div class="card">✅ Skilled Workers</div>
+<div class="card">✅ Honest Pricing</div>
+<div class="card">✅ On-Time Work</div>
+</div>
+</section>
+
+<section id="reviews">
+<h2>Customer Reviews</h2>
+<div class="grid">
+<div class="card">"Very strong construction!" ⭐⭐⭐⭐⭐</div>
+<div class="card">"Good local team." ⭐⭐⭐⭐⭐</div>
+<div class="card">"Affordable and honest work." ⭐⭐⭐⭐⭐</div>
+</div>
+</section>
+
+<section id="faq">
+<h2>FAQ</h2>
+<h4 onclick="toggleFaq(this)">How much construction cost?</h4>
+<p class="faqp">Cost depends on size and materials.</p>
+
+<h4 onclick="toggleFaq(this)">Do you work in villages?</h4>
+<p class="faqp">Yes, village homes are our speciality.</p>
+</section>
+<section id="booking" class="animate">
+<h2>Book Construction Service</h2>
+
+<form onsubmit="submitForm(event)" class="booking-form">
+
+<input type="text" placeholder="Your Name" required>
+<input type="tel" placeholder="Mobile Number" required>
+<input type="text" placeholder="Village / Location" required>
+
+<select required>
+<option value="">Select Service</option>
+<option>House Construction</option>
+<option>Renovation</option>
+<option>Planning</option>
+<option>Village Building</option>
+</select>
+
+<textarea placeholder="Project Details"></textarea>
+
+<button type="submit">Submit Booking</button>
+
+</form>
+</section>
+
+
+<section id="contact">
+<h2>Contact</h2>
+<button onclick="contactWhatsApp()">WhatsApp Us</button>
+<a href="tel:+919652300706"><button class="callbtn">Call Now</button></a>
+</section>
+
+<a class="float" onclick="contactWhatsApp()">💬</a>
+
+<footer>
+<p>©2026 developed by abhi</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

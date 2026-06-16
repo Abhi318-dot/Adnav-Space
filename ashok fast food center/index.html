@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ashok Fast Food Center</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<h2>🔥 Ashok Fast Food Center</h2>
+<p class="tagline">⚡ Fast Delivery • 🍜 Fresh Fast Food • 🔥 Hot & Tasty</p>
+<p class="note">📍 Send your location through WhatsApp for faster delivery 🚀</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=200">
+<div class="info">
+<h4>Chicken Noodles <span class="badge">Popular</span></h4>
+<p>₹70</p>
+</div>
+<div class="qty">
+<button onclick="addItem('Chicken Noodles',70)">+</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=200">
+<div class="info">
+<h4>Chicken Rice</h4>
+<p>₹70</p>
+</div>
+<div class="qty">
+<button onclick="addItem('Chicken Rice',70)">+</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=200">
+<div class="info">
+<h4>Chicken Manchurian</h4>
+<p>₹120</p>
+</div>
+<div class="qty">
+<button onclick="addItem('Chicken Manchurian',120)">+</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200">
+<div class="info">
+<h4>Egg Rice</h4>
+<p>₹60</p>
+</div>
+<div class="qty">
+<button onclick="addItem('Egg Rice',60)">+</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200">
+<div class="info">
+<h4>Double Egg Rice</h4>
+<p>₹70</p>
+</div>
+<div class="qty">
+<button onclick="addItem('Double Egg Rice',70)">+</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1555126634-323283e090fa?w=200">
+<div class="info">
+<h4>Double Egg Noodles</h4>
+<p>₹70</p>
+</div>
+<div class="qty">
+<button onclick="addItem('Double Egg Noodles',70)">+</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=200">
+<div class="info">
+<h4>Veg Manchurian</h4>
+<p>₹60</p>
+</div>
+<div class="qty">
+<button onclick="addItem('Veg Manchurian',60)">+</button>
+</div>
+</div>
+
+</div>
+
+<button id="cartBtn" onclick="confirmOrder()">🛒</button>
+
+<script>
+let orders=[];
+let total=0;
+
+function addItem(item,price){
+ orders.push(item+" - ₹"+price);
+ total+=price;
+ alert(item+" added 🔥 Total ₹"+total);
+}
+
+function confirmOrder(){
+
+ if(orders.length==0){
+  alert("Cart empty 😅");
+  return;
+ }
+
+ alert("✅ Order accepted by Ashok Fast Food Center 🍜\n🔥 Your order is confirmed!");
+
+ let message="🔥 Ashok Fast Food Order:%0A"
+ +orders.join("%0A")
+ +"%0A----------------"
+ +"%0ATotal: ₹"+total;
+
+ window.open("https://wa.me/919676690028?text="+message);
+}
+</script>
+
+</body>
+</html>

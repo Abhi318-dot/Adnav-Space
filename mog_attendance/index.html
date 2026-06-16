@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mogili Constructions – Biometric Attendance</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0C0E12;
+  --bg2: #12151C;
+  --bg3: #181D27;
+  --card: #1C2130;
+  --card2: #222840;
+  --orange: #FF6B1A;
+  --orange2: #FF8C45;
+  --orange-dim: rgba(255,107,26,0.12);
+  --orange-glow: rgba(255,107,26,0.25);
+  --gold: #F0A500;
+  --gold-dim: rgba(240,165,0,0.12);
+  --green: #00D68F;
+  --green-dim: rgba(0,214,143,0.12);
+  --red: #FF4757;
+  --red-dim: rgba(255,71,87,0.12);
+  --blue: #4A9EFF;
+  --blue-dim: rgba(74,158,255,0.12);
+  --text: #E8ECF4;
+  --text2: #8A94A8;
+  --text3: #4A5268;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --scan: #00D68F;
+  --r: 12px;
+  --r2: 18px;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Exo 2',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+ 
+/* ─── SCANLINE OVERLAY ─── */
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:1000;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+}
+ 
+/* ─── NAV ─── */
+nav {
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  padding:0 24px; height:62px; display:flex; align-items:center;
+  justify-content:space-between; position:sticky; top:0; z-index:200;
+}
+.nav-brand { display:flex; align-items:center; gap:12px; }
+.nav-logo {
+  width:38px; height:38px; border-radius:10px;
+  background:var(--orange); display:flex; align-items:center; justify-content:center;
+  font-family:'Rajdhani',sans-serif; font-weight:700; font-size:16px; color:white;
+  box-shadow:0 0 18px var(--orange-glow);
+}
+.nav-title { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:17px; color:var(--text); letter-spacing:0.5px; }
+.nav-sub { font-size:11px; color:var(--orange2); font-weight:400; letter-spacing:1px; text-transform:uppercase; }
+.nav-links { display:flex; gap:4px; }
+.nav-btn {
+  background:none; border:none; color:var(--text2); padding:7px 14px;
+  border-radius:8px; cursor:pointer; font-family:'Exo 2',sans-serif;
+  font-size:13px; font-weight:500; transition:all 0.2s; white-space:nowrap;
+}
+.nav-btn:hover { background:rgba(255,255,255,0.06); color:var(--text); }
+.nav-btn.active { background:var(--orange-dim); color:var(--orange); border:1px solid rgba(255,107,26,0.3); }
+.nav-clock { font-family:'Rajdhani',sans-serif; font-size:18px; color:var(--orange2); font-weight:600; letter-spacing:1px; }
+ 
+/* ─── PAGES ─── */
+.page { display:none; padding:24px; max-width:1140px; margin:0 auto; }
+.page.active { display:block; }
+ 
+/* ─── HEADINGS ─── */
+.page-header { margin-bottom:24px; display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.page-header h1 { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:28px; color:var(--text); letter-spacing:0.5px; }
+.page-header p { color:var(--text2); font-size:13px; margin-top:3px; }
+ 
+/* ─── CARDS ─── */
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--r2); padding:20px 22px; }
+.card-title { font-family:'Rajdhani',sans-serif; font-weight:600; font-size:15px; color:var(--text); letter-spacing:0.5px; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.ct-dot { width:8px; height:8px; border-radius:50%; background:var(--orange); box-shadow:0 0 8px var(--orange); }
+ 
+/* ─── STATS ─── */
+.stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:22px; }
+.stat-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:16px 18px; position:relative; overflow:hidden; }
+.stat-card::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+.stat-o::after { background:var(--orange); box-shadow:0 0 12px var(--orange); }
+.stat-g::after { background:var(--green); box-shadow:0 0 12px var(--green); }
+.stat-r::after { background:var(--red); }
+.stat-b::after { background:var(--blue); }
+.stat-lbl { font-size:11px; color:var(--text3); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+.stat-val { font-family:'Rajdhani',sans-serif; font-size:32px; font-weight:700; color:var(--text); line-height:1; }
+.stat-sub { font-size:11px; color:var(--text2); margin-top:4px; }
+ 
+/* ─── BUTTONS ─── */
+.btn { padding:10px 20px; border-radius:9px; border:none; cursor:pointer; font-family:'Exo 2',sans-serif; font-weight:600; font-size:13px; transition:all 0.18s; display:inline-flex; align-items:center; gap:7px; letter-spacing:0.3px; }
+.btn-primary { background:var(--orange); color:white; box-shadow:0 0 20px var(--orange-glow); }
+.btn-primary:hover { background:#E55A10; transform:translateY(-1px); box-shadow:0 4px 24px var(--orange-glow); }
+.btn-ghost { background:rgba(255,255,255,0.05); color:var(--text2); border:1px solid var(--border2); }
+.btn-ghost:hover { background:rgba(255,255,255,0.09); color:var(--text); }
+.btn-green { background:var(--green-dim); color:var(--green); border:1px solid rgba(0,214,143,0.25); }
+.btn-green:hover { background:rgba(0,214,143,0.2); }
+.btn-red { background:var(--red-dim); color:var(--red); border:1px solid rgba(255,71,87,0.25); }
+.btn-red:hover { background:rgba(255,71,87,0.2); }
+.btn-sm { padding:6px 13px; font-size:12px; }
+ 
+/* ─── FORMS ─── */
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-grid.g3 { grid-template-columns:1fr 1fr 1fr; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-group.full { grid-column:1/-1; }
+label { font-size:12px; font-weight:500; color:var(--text2); letter-spacing:0.5px; text-transform:uppercase; }
+input, select, textarea {
+  border:1px solid var(--border2); border-radius:9px;
+  padding:10px 13px; font-family:'Exo 2',sans-serif; font-size:13px;
+  background:var(--bg3); color:var(--text); transition:border-color 0.2s; outline:none;
+}
+input:focus, select:focus, textarea:focus { border-color:var(--orange); box-shadow:0 0 0 3px var(--orange-dim); }
+select option { background:var(--bg3); }
+ 
+/* ─── BIOMETRIC CAMERA PANEL ─── */
+.bio-panel {
+  background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2);
+  overflow:hidden; margin-bottom:22px;
+}
+.bio-panel-header {
+  background:var(--card); padding:16px 22px; display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.bio-panel-header h2 { font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; color:var(--text); }
+.live-badge { background:var(--green-dim); color:var(--green); border:1px solid rgba(0,214,143,0.3); border-radius:20px; padding:3px 12px; font-size:11px; font-weight:600; letter-spacing:1px; display:flex; align-items:center; gap:5px; }
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 1.2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+ 
+.bio-body { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+.bio-cam-side { padding:22px; display:flex; flex-direction:column; align-items:center; gap:14px; border-right:1px solid var(--border); }
+.bio-info-side { padding:22px; display:flex; flex-direction:column; gap:14px; }
+ 
+/* CAMERA VIEWFINDER */
+.viewfinder {
+  width:100%; aspect-ratio:4/3; background:#060810; border-radius:var(--r);
+  position:relative; overflow:hidden; border:2px solid var(--border2);
+}
+.viewfinder video, .viewfinder canvas { width:100%; height:100%; object-fit:cover; display:block; }
+.viewfinder canvas { display:none; }
+ 
+/* scan corners */
+.vf-corner { position:absolute; width:22px; height:22px; }
+.vf-tl { top:10px; left:10px; border-top:2px solid var(--scan); border-left:2px solid var(--scan); }
+.vf-tr { top:10px; right:10px; border-top:2px solid var(--scan); border-right:2px solid var(--scan); }
+.vf-bl { bottom:10px; left:10px; border-bottom:2px solid var(--scan); border-left:2px solid var(--scan); }
+.vf-br { bottom:10px; right:10px; border-bottom:2px solid var(--scan); border-right:2px solid var(--scan); }
+ 
+/* scan line */
+.scan-line {
+  position:absolute; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,transparent,var(--scan),transparent);
+  top:0; animation:scanMove 3s linear infinite;
+  box-shadow:0 0 8px var(--scan);
+}
+@keyframes scanMove { 0%{top:0%} 100%{top:100%} }
+.vf-overlay {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:8px; background:rgba(6,8,16,0.82); color:var(--text2); font-size:13px;
+}
+.vf-overlay .icon { font-size:36px; }
+ 
+/* FACE OVAL */
+.face-guide {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;
+}
+.face-oval {
+  width:55%; aspect-ratio:3/4; border:2px dashed rgba(0,214,143,0.5);
+  border-radius:50%; animation:ovalPulse 2s ease-in-out infinite;
+}
+@keyframes ovalPulse { 0%,100%{border-color:rgba(0,214,143,0.5)} 50%{border-color:rgba(0,214,143,1)} }
+ 
+/* captured photo */
+.captured-img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:var(--r); border:2px solid var(--green); display:none; }
+.capture-result { text-align:center; display:none; }
+ 
+/* EMP SELECT FOR PUNCH */
+.emp-select-panel { background:var(--bg3); border:1px solid var(--border2); border-radius:var(--r); padding:16px; }
+.emp-select-panel select { width:100%; margin-bottom:10px; }
+.punch-info { display:flex; flex-direction:column; gap:8px; }
+.punch-row { display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+.punch-label { color:var(--text2); font-size:11px; text-transform:uppercase; letter-spacing:0.5px; }
+.punch-val { color:var(--text); font-weight:500; }
+.punch-btns { display:flex; gap:10px; margin-top:4px; }
+ 
+/* LAST PUNCHES */
+.punch-feed { display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto; }
+.punch-entry { background:var(--bg3); border:1px solid var(--border); border-radius:var(--r); padding:10px 14px; display:flex; align-items:center; gap:12px; animation:slideIn 0.3s ease; }
+@keyframes slideIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+.punch-thumb { width:44px; height:44px; border-radius:8px; object-fit:cover; flex-shrink:0; border:2px solid var(--border2); }
+.punch-thumb-placeholder { width:44px; height:44px; border-radius:8px; background:var(--card2); border:2px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.punch-name { font-weight:600; font-size:13px; }
+.punch-meta { font-size:11px; color:var(--text3); margin-top:1px; }
+.badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:10px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.b-green { background:var(--green-dim); color:var(--green); border:1px solid rgba(0,214,143,0.2); }
+.b-red { background:var(--red-dim); color:var(--red); border:1px solid rgba(255,71,87,0.2); }
+.b-gold { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(240,165,0,0.2); }
+.b-blue { background:var(--blue-dim); color:var(--blue); border:1px solid rgba(74,158,255,0.2); }
+.b-orange { background:var(--orange-dim); color:var(--orange2); border:1px solid rgba(255,107,26,0.2); }
+ 
+/* ─── EMPLOYEE CARDS ─── */
+.emp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+.emp-card {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--r2);
+  padding:18px 16px; transition:border-color 0.2s, box-shadow 0.2s; cursor:pointer;
+  position:relative; overflow:hidden;
+}
+.emp-card:hover { border-color:rgba(255,107,26,0.3); box-shadow:0 4px 24px var(--orange-dim); }
+.emp-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--orange); opacity:0; transition:opacity 0.2s; }
+.emp-card:hover::before { opacity:1; }
+.emp-photo { width:68px; height:68px; border-radius:14px; object-fit:cover; border:2px solid var(--border2); margin-bottom:10px; }
+.emp-photo-placeholder { width:68px; height:68px; border-radius:14px; background:var(--card2); border:2px solid var(--border2); display:flex; align-items:center; justify-content:center; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:24px; color:var(--orange); margin-bottom:10px; }
+.emp-card-name { font-family:'Rajdhani',sans-serif; font-weight:600; font-size:16px; color:var(--text); margin-bottom:2px; }
+.emp-card-role { font-size:11px; color:var(--text2); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px; }
+.emp-card-info { font-size:12px; color:var(--text3); display:flex; flex-direction:column; gap:3px; }
+.emp-card-actions { display:flex; gap:7px; margin-top:12px; }
+ 
+/* ─── TABLE ─── */
+.tbl-wrap { border-radius:var(--r); overflow:hidden; border:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead { background:var(--bg2); }
+thead th { color:var(--text2); font-weight:500; padding:11px 14px; text-align:left; white-space:nowrap; font-size:11px; text-transform:uppercase; letter-spacing:0.8px; border-bottom:1px solid var(--border); }
+tbody tr { border-bottom:1px solid var(--border); }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:rgba(255,255,255,0.02); }
+tbody td { padding:10px 14px; color:var(--text); vertical-align:middle; }
+.att-thumb { width:36px; height:36px; border-radius:7px; object-fit:cover; border:1px solid var(--border2); }
+ 
+/* ─── MODALS ─── */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:500; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(4px); }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--card); border:1px solid var(--border2); border-radius:var(--r2); padding:26px; max-width:520px; width:100%; box-shadow:0 20px 80px rgba(0,0,0,0.6); max-height:90vh; overflow-y:auto; }
+.modal-title { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:20px; color:var(--text); margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; }
+.close-btn { background:none; border:none; cursor:pointer; color:var(--text3); font-size:22px; line-height:1; }
+.close-btn:hover { color:var(--text); }
+ 
+/* ─── PHOTO CAPTURE IN ADD EMP ─── */
+.photo-capture-area { background:var(--bg3); border:1px solid var(--border2); border-radius:var(--r); padding:14px; text-align:center; }
+.mini-vf { width:100%; aspect-ratio:4/3; background:#060810; border-radius:8px; position:relative; overflow:hidden; margin-bottom:10px; }
+.mini-vf video, .mini-vf canvas { width:100%; height:100%; object-fit:cover; display:block; }
+.mini-vf canvas { display:none; }
+.mini-scan { position:absolute; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--orange),transparent); top:0; animation:scanMove 2.5s linear infinite; }
+.emp-captured-preview { width:80px; height:80px; border-radius:12px; object-fit:cover; border:2px solid var(--green); display:none; }
+ 
+/* ─── SALARY ─── */
+.sal-header { background:var(--card); border:1px solid var(--border); border-radius:var(--r2); padding:22px 26px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; border-top:2px solid var(--orange); }
+.sal-total { font-family:'Rajdhani',sans-serif; font-size:36px; font-weight:700; color:var(--orange); text-shadow:0 0 20px var(--orange-glow); }
+ 
+/* ─── MISC ─── */
+.divider { height:1px; background:var(--border); margin:16px 0; }
+.empty-state { text-align:center; padding:40px 20px; color:var(--text3); }
+.empty-icon { font-size:42px; margin-bottom:10px; }
+.empty-state h3 { font-family:'Rajdhani',sans-serif; font-size:17px; color:var(--text2); margin-bottom:5px; }
+#toast { position:fixed; bottom:24px; right:24px; z-index:999; background:var(--card); border:1px solid var(--border2); color:var(--text); padding:12px 20px; border-radius:10px; font-size:13px; font-weight:500; box-shadow:0 4px 24px rgba(0,0,0,0.4); opacity:0; transform:translateY(8px); transition:all 0.3s; pointer-events:none; }
+#toast.show { opacity:1; transform:translateY(0); }
+#toast.success { border-left:3px solid var(--green); }
+#toast.error { border-left:3px solid var(--red); }
+#toast.info { border-left:3px solid var(--blue); }
+ 
+/* success overlay on capture */
+.capture-flash { position:absolute; inset:0; background:white; opacity:0; pointer-events:none; }
+.flash-anim { animation:flash 0.35s ease; }
+@keyframes flash { 0%{opacity:0.8} 100%{opacity:0} }
+ 
+/* verified badge overlay */
+.verified-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,214,143,0.15); display:none; }
+.verified-overlay .check { font-size:52px; animation:popIn 0.4s ease; }
+@keyframes popIn { 0%{transform:scale(0)} 80%{transform:scale(1.1)} 100%{transform:scale(1)} }
+ 
+.mob-nav { display:none; position:fixed; bottom:0; left:0; right:0; background:var(--bg2); border-top:1px solid var(--border); padding:8px 0 12px; z-index:300; }
+.mob-nav-inner { display:flex; justify-content:space-around; }
+.mob-btn { background:none; border:none; color:var(--text3); cursor:pointer; padding:5px 10px; border-radius:8px; font-size:10px; font-weight:500; display:flex; flex-direction:column; align-items:center; gap:3px; transition:color 0.2s; font-family:'Exo 2',sans-serif; }
+.mob-btn svg { width:20px; height:20px; }
+.mob-btn.active { color:var(--orange); }
+ 
+@media(max-width:768px) {
+  .bio-body { grid-template-columns:1fr; }
+  .bio-cam-side { border-right:none; border-bottom:1px solid var(--border); }
+  .form-grid { grid-template-columns:1fr; }
+  .form-grid.g3 { grid-template-columns:1fr; }
+  .mob-nav { display:block; } body { padding-bottom:68px; }
+  nav { padding:0 14px; } .nav-links { display:none; }
+  .page { padding:16px 12px; }
+  .sal-header { flex-direction:column; }
+}
+</style>
+</head>
+<body>
+ 
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">MC</div>
+    <div>
+      <div class="nav-title">MOGILI CONSTRUCTIONS</div>
+      <div class="nav-sub">Biometric Attendance</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="showPage('punch')">📸 Punch In/Out</button>
+    <button class="nav-btn" onclick="showPage('employees')">Workers</button>
+    <button class="nav-btn" onclick="showPage('salaries')">Salaries</button>
+    <button class="nav-btn" onclick="showPage('records')">Records</button>
+  </div>
+  <div class="nav-clock" id="nav-clock">00:00:00</div>
+</nav>
+ 
+<!-- ═══════ DASHBOARD ═══════ -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div>
+      <h1 id="dash-greeting">Good Morning 🏗️</h1>
+      <p id="dash-date"></p>
+    </div>
+    <button class="btn btn-primary" onclick="showPage('punch')">📸 Mark Attendance</button>
+  </div>
+  <div class="stats-row" id="dash-stats"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span> Today's Punch Log</div>
+      <div id="dash-punch-log"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span> Salary Summary</div>
+      <div id="dash-sal-summary"></div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ═══════ PUNCH IN / OUT ═══════ -->
+<div class="page" id="page-punch">
+  <div class="page-header">
+    <div><h1>📸 Biometric Punch</h1><p>Camera captures photo proof on every attendance mark</p></div>
+  </div>
+ 
+  <div class="bio-panel">
+    <div class="bio-panel-header">
+      <div>
+        <h2>Live Camera Attendance</h2>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px" id="punch-date-info"></div>
+      </div>
+      <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+    </div>
+    <div class="bio-body">
+      <!-- CAMERA SIDE -->
+      <div class="bio-cam-side">
+        <div class="viewfinder" id="vf-main">
+          <video id="cam-video" autoplay playsinline muted></video>
+          <canvas id="cam-canvas"></canvas>
+          <div class="vf-corner vf-tl"></div>
+          <div class="vf-corner vf-tr"></div>
+          <div class="vf-corner vf-bl"></div>
+          <div class="vf-corner vf-br"></div>
+          <div class="scan-line" id="scan-line"></div>
+          <div class="face-guide"><div class="face-oval"></div></div>
+          <div class="capture-flash" id="cam-flash"></div>
+          <div class="verified-overlay" id="verified-overlay"><div class="check">✅</div></div>
+          <div class="vf-overlay" id="cam-overlay">
+            <div class="icon">📷</div>
+            <div>Click "Start Camera" to begin</div>
+          </div>
+        </div>
+ 
+        <!-- captured preview -->
+        <div class="capture-result" id="punch-capture-result">
+          <img id="punch-captured-img" class="captured-img" />
+          <div style="font-size:12px;color:var(--green);margin-top:6px;font-weight:600">✅ Photo Captured</div>
+        </div>
+ 
+        <div style="display:flex;gap:8px;width:100%;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="btn-start-cam" onclick="startCamera('main')">▶ Start Camera</button>
+          <button class="btn btn-primary btn-sm" id="btn-capture" onclick="capturePhoto('main')" style="display:none">📸 Capture Photo</button>
+          <button class="btn btn-ghost btn-sm" id="btn-retake" onclick="retakePhoto('main')" style="display:none">🔄 Retake</button>
+        </div>
+      </div>
+ 
+      <!-- INFO SIDE -->
+      <div class="bio-info-side">
+        <div class="emp-select-panel">
+          <div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;font-weight:500">Select Worker</div>
+          <select id="punch-emp-select" onchange="updatePunchInfo()">
+            <option value="">-- Choose Employee --</option>
+          </select>
+          <div class="punch-info" id="punch-info" style="display:none">
+            <div style="display:flex;align-items:center;gap:10px;margin:6px 0">
+              <img id="punch-emp-photo" style="width:42px;height:42px;border-radius:9px;object-fit:cover;border:1px solid var(--border2);" src="" />
+              <div>
+                <div id="punch-emp-name" style="font-weight:600;font-size:14px;"></div>
+                <div id="punch-emp-role" style="font-size:11px;color:var(--text2);"></div>
+              </div>
+            </div>
+            <div class="divider" style="margin:8px 0"></div>
+            <div class="punch-row"><span class="punch-label">Daily Wage</span><span class="punch-val" id="punch-wage"></span></div>
+            <div class="punch-row"><span class="punch-label">Today Status</span><span id="punch-today-status"></span></div>
+            <div class="punch-row"><span class="punch-label">Last Punch</span><span class="punch-val" id="punch-last"></span></div>
+          </div>
+        </div>
+ 
+        <!-- work details -->
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="form-group">
+            <label>Work Site / Place</label>
+            <input type="text" id="p-place" placeholder="e.g. Plot 12, Mogili Village" />
+          </div>
+          <div class="form-group">
+            <label>Work Type</label>
+            <select id="p-worktype">
+              <option value="">Select work type</option>
+              <option>Foundation Work</option><option>Brickwork / Masonry</option>
+              <option>Concrete Pouring</option><option>Plastering</option>
+              <option>Flooring</option><option>Roofing</option><option>Painting</option>
+              <option>Plumbing</option><option>Electrical Work</option>
+              <option>Carpentry</option><option>Excavation</option>
+              <option>General Labour</option><option>Site Supervision</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Attendance Type</label>
+            <select id="p-atttype">
+              <option value="present">Full Day – Present</option>
+              <option value="half">Half Day</option>
+              <option value="absent">Absent (Notify)</option>
+            </select>
+          </div>
+        </div>
+ 
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn btn-green" style="flex:1" onclick="submitPunch()">✅ Submit Attendance</button>
+        </div>
+ 
+        <div class="divider"></div>
+        <div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;font-weight:500;margin-bottom:6px">Today's Punches</div>
+        <div class="punch-feed" id="today-punch-feed"></div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ═══════ EMPLOYEES ═══════ -->
+<div class="page" id="page-employees">
+  <div class="page-header">
+    <div><h1>Workers</h1><p>All employee profiles with photo biometric data</p></div>
+    <button class="btn btn-primary" onclick="openAddEmp()">+ Add Worker</button>
+  </div>
+  <div class="emp-grid" id="emp-grid"></div>
+</div>
+ 
+<!-- ═══════ SALARIES ═══════ -->
+<div class="page" id="page-salaries">
+  <div class="page-header"><div><h1>Salary Management</h1><p>Track wages and payments</p></div></div>
+  <div class="sal-header">
+    <div>
+      <div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Monthly Estimate</div>
+      <div class="sal-total" id="sal-total">₹0</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px">Based on daily wages × 26 working days</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="stat-card stat-g" style="min-width:130px"><div class="stat-lbl">Paid This Month</div><div class="stat-val" style="font-size:22px" id="sal-paid-month">₹0</div></div>
+      <div class="stat-card stat-r" style="min-width:130px"><div class="stat-lbl">Remaining</div><div class="stat-val" style="font-size:22px" id="sal-remaining">₹0</div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title"><span class="ct-dot"></span> Employee Salary Table</div>
+    <div class="tbl-wrap">
+      <table><thead><tr><th>Photo</th><th>Name</th><th>Role</th><th>Daily Wage</th><th>Monthly Est.</th><th>Total Paid</th><th>Action</th></tr></thead>
+      <tbody id="sal-table"></tbody></table>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title"><span class="ct-dot" style="background:var(--blue);box-shadow:0 0 8px var(--blue)"></span> Record Payment</div>
+    <div class="form-grid g3">
+      <div class="form-group"><label>Employee</label><select id="sal-emp-sel"></select></div>
+      <div class="form-group"><label>Amount (₹)</label><input type="number" id="sal-amt" placeholder="Enter amount" /></div>
+      <div class="form-group"><label>Date</label><input type="date" id="sal-date" /></div>
+      <div class="form-group"><label>Payment Mode</label><select id="sal-mode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option></select></div>
+      <div class="form-group full"><label>Notes</label><input type="text" id="sal-note" placeholder="Advance, bonus, etc." /></div>
+    </div>
+    <div style="text-align:right;margin-top:12px"><button class="btn btn-primary" onclick="recordPayment()">✅ Record Payment</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span> Payment History</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Employee</th><th>Amount</th><th>Mode</th><th>Notes</th></tr></thead><tbody id="sal-history"></tbody></table></div>
+  </div>
+</div>
+ 
+<!-- ═══════ RECORDS ═══════ -->
+<div class="page" id="page-records">
+  <div class="page-header"><div><h1>Attendance Records</h1><p>Full history with photo proof</p></div></div>
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <div class="form-group" style="flex:1;min-width:160px"><label>Employee</label><select id="rec-emp-f"><option value="">All</option></select></div>
+      <div class="form-group" style="flex:1;min-width:160px"><label>Month</label><input type="month" id="rec-month-f" /></div>
+      <button class="btn btn-ghost" onclick="loadRecords()">🔍 Filter</button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table><thead><tr><th>Photo</th><th>Date</th><th>Day</th><th>Worker</th><th>Status</th><th>Site</th><th>Work Type</th><th>Time</th></tr></thead>
+    <tbody id="rec-table"></tbody></table>
+  </div>
+</div>
+ 
+<!-- ADD EMPLOYEE MODAL -->
+<div class="modal-overlay" id="modal-add-emp">
+  <div class="modal">
+    <div class="modal-title">Add New Worker <button class="close-btn" onclick="closeModal('modal-add-emp')">✕</button></div>
+ 
+    <!-- PHOTO CAPTURE -->
+    <div class="photo-capture-area" style="margin-bottom:16px">
+      <div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">Profile Photo (Biometric)</div>
+      <div id="emp-cam-preview" style="display:flex;gap:14px;align-items:flex-start;">
+        <div>
+          <div class="mini-vf" id="mini-vf" style="width:160px">
+            <video id="emp-cam-video" autoplay playsinline muted></video>
+            <canvas id="emp-cam-canvas"></canvas>
+            <div class="mini-scan"></div>
+            <div class="vf-corner vf-tl" style="width:14px;height:14px"></div>
+            <div class="vf-corner vf-tr" style="width:14px;height:14px"></div>
+            <div class="vf-corner vf-bl" style="width:14px;height:14px"></div>
+            <div class="vf-corner vf-br" style="width:14px;height:14px"></div>
+            <div class="vf-overlay" id="emp-cam-overlay" style="font-size:11px">
+              <div style="font-size:24px">📷</div>
+              <div>Start Camera</div>
+            </div>
+          </div>
+          <div style="margin-top:6px;display:flex;gap:6px">
+            <button class="btn btn-ghost btn-sm" id="btn-emp-start" onclick="startEmpCam()" style="font-size:11px;padding:5px 10px">▶ Start</button>
+            <button class="btn btn-primary btn-sm" id="btn-emp-cap" onclick="captureEmpPhoto()" style="display:none;font-size:11px;padding:5px 10px">📸 Capture</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <img id="emp-photo-preview" class="emp-captured-preview" />
+          <div id="emp-photo-ok" style="display:none;font-size:11px;color:var(--green);font-weight:600">✅ Saved</div>
+          <input type="file" id="emp-photo-upload" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)" />
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('emp-photo-upload').click()" style="font-size:11px;padding:5px 10px">📁 Upload</button>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="e-name" placeholder="Worker name" /></div>
+      <div class="form-group"><label>Phone</label><input type="tel" id="e-phone" placeholder="10-digit" /></div>
+      <div class="form-group"><label>Role *</label>
+        <select id="e-role">
+          <option value="">Select role</option>
+          <option>Mason</option><option>Helper / Labour</option><option>Carpenter</option>
+          <option>Electrician</option><option>Plumber</option><option>Painter</option>
+          <option>Bar Bender</option><option>Driver</option><option>Supervisor</option>
+          <option>Engineer</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Daily Wage (₹) *</label><input type="number" id="e-wage" placeholder="e.g. 600" /></div>
+      <div class="form-group"><label>Village / Area</label><input type="text" id="e-village" placeholder="Village or town" /></div>
+      <div class="form-group"><label>Aadhaar / ID</label><input type="text" id="e-id" placeholder="ID number" /></div>
+      <div class="form-group"><label>Join Date</label><input type="date" id="e-join" /></div>
+      <div class="form-group"><label>Status</label><select id="e-status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-emp')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEmployee()">Save Worker</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- VIEW EMP MODAL -->
+<div class="modal-overlay" id="modal-view-emp">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-title">Worker Profile <button class="close-btn" onclick="closeModal('modal-view-emp')">✕</button></div>
+    <div id="view-emp-body"></div>
+  </div>
+</div>
+ 
+<!-- EDIT WAGE MODAL -->
+<div class="modal-overlay" id="modal-wage">
+  <div class="modal" style="max-width:340px">
+    <div class="modal-title">Edit Daily Wage <button class="close-btn" onclick="closeModal('modal-wage')">✕</button></div>
+    <div class="form-group"><label>Daily Wage (₹)</label><input type="number" id="wage-val" /><input type="hidden" id="wage-id" /></div>
+    <div style="text-align:right;margin-top:14px"><button class="btn btn-primary" onclick="updateWage()">Update</button></div>
+  </div>
+</div>
+ 
+<div id="toast"></div>
+ 
+<!-- MOBILE NAV -->
+<div class="mob-nav">
+  <div class="mob-nav-inner">
+    <button class="mob-btn active" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dash
+    </button>
+    <button class="mob-btn" onclick="showPage('punch')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>Punch
+    </button>
+    <button class="mob-btn" onclick="showPage('employees')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Workers
+    </button>
+    <button class="mob-btn" onclick="showPage('salaries')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Salary
+    </button>
+    <button class="mob-btn" onclick="showPage('records')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Records
+    </button>
+  </div>
+</div>
+ 
+<script>
+// ═══════════════════════════════
+// DATA LAYER
+// ═══════════════════════════════
+const K = { EMP:'mc_bio_emps', ATT:'mc_bio_att', SAL:'mc_bio_sal' };
+const load = k => { try{ return JSON.parse(localStorage.getItem(k))||[]; }catch{ return []; }};
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const getEmps = () => load(K.EMP);
+const getAtt  = () => load(K.ATT);
+const getSal  = () => load(K.SAL);
+ 
+// ═══════════════════════════════
+// UTILS
+// ═══════════════════════════════
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const today = () => new Date().toISOString().split('T')[0];
+const fmtDate = d => { const dt=new Date(d+'T00:00:00'); return dt.getDate()+' '+MONS[dt.getMonth()]+' '+dt.getFullYear(); };
+const getDay  = d => DAYS[new Date(d+'T00:00:00').getDay()];
+const rupees  = n => '₹'+Number(n).toLocaleString('en-IN');
+const initials= n => n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+const fmtTime = () => { const n=new Date(); return n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); };
+const uid = () => 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+ 
+function toast(msg, type='success') {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+type;
+  setTimeout(()=>t.className='',3000);
+}
+ 
+// CLOCK
+setInterval(()=>{
+  const n=new Date();
+  document.getElementById('nav-clock').textContent = n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+},1000);
+ 
+// ═══════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn,.mob-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('[onclick*="showPage(\''+id+'\')"]').forEach(b=>b.classList.add('active'));
+  const map = {dashboard:loadDashboard,punch:loadPunchPage,employees:loadEmployees,salaries:loadSalaries,records:loadRecords};
+  if(map[id]) map[id]();
+}
+ 
+// ═══════════════════════════════
+// CAMERA SYSTEM
+// ═══════════════════════════════
+let mainStream=null, empStream=null;
+let mainCaptured=null, empCaptured=null;
+ 
+async function startCamera(ctx) {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});
+    if(ctx==='main'){
+      mainStream=stream;
+      const v=document.getElementById('cam-video'); v.srcObject=stream;
+      document.getElementById('cam-overlay').style.display='none';
+      document.getElementById('scan-line').style.display='block';
+      document.getElementById('btn-start-cam').style.display='none';
+      document.getElementById('btn-capture').style.display='flex';
+      mainCaptured=null;
+      document.getElementById('punch-capture-result').style.display='none';
+    } else {
+      empStream=stream;
+      const v=document.getElementById('emp-cam-video'); v.srcObject=stream;
+      document.getElementById('emp-cam-overlay').style.display='none';
+      document.getElementById('btn-emp-start').style.display='none';
+      document.getElementById('btn-emp-cap').style.display='flex';
+      empCaptured=null;
+    }
+  } catch(e){
+    toast('Camera access denied. Please allow camera permission.','error');
+  }
+}
+ 
+function capturePhoto(ctx) {
+  if(ctx==='main'){
+    const v=document.getElementById('cam-video');
+    const c=document.getElementById('cam-canvas');
+    c.width=v.videoWidth||320; c.height=v.videoHeight||240;
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    mainCaptured = c.toDataURL('image/jpeg',0.75);
+    // flash
+    const fl=document.getElementById('cam-flash');
+    fl.style.opacity='0.9'; setTimeout(()=>fl.style.opacity='0',300);
+    // show captured
+    const img=document.getElementById('punch-captured-img');
+    img.src=mainCaptured; img.style.display='block';
+    document.getElementById('punch-capture-result').style.display='block';
+    document.getElementById('btn-capture').style.display='none';
+    document.getElementById('btn-retake').style.display='flex';
+    // show verified
+    const vo=document.getElementById('verified-overlay');
+    vo.style.display='flex'; setTimeout(()=>vo.style.display='none',1500);
+    toast('📸 Photo captured!','info');
+  }
+}
+ 
+function retakePhoto(ctx) {
+  if(ctx==='main'){
+    mainCaptured=null;
+    document.getElementById('punch-capture-result').style.display='none';
+    document.getElementById('btn-capture').style.display='flex';
+    document.getElementById('btn-retake').style.display='none';
+    document.getElementById('punch-captured-img').style.display='none';
+  }
+}
+ 
+function captureEmpPhoto() {
+  const v=document.getElementById('emp-cam-video');
+  const c=document.getElementById('emp-cam-canvas');
+  c.width=v.videoWidth||320; c.height=v.videoHeight||240;
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  empCaptured=c.toDataURL('image/jpeg',0.7);
+  const prev=document.getElementById('emp-photo-preview');
+  prev.src=empCaptured; prev.style.display='block';
+  document.getElementById('emp-photo-ok').style.display='block';
+  // stop stream
+  if(empStream){ empStream.getTracks().forEach(t=>t.stop()); empStream=null; }
+  document.getElementById('mini-vf').querySelector('video').srcObject=null;
+  document.getElementById('emp-cam-overlay').style.display='flex';
+  document.getElementById('btn-emp-start').style.display='flex';
+  document.getElementById('btn-emp-cap').style.display='none';
+  toast('✅ Photo saved!');
+}
+ 
+function startEmpCam() { startCamera('emp'); }
+ 
+function handlePhotoUpload(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    empCaptured=ev.target.result;
+    const prev=document.getElementById('emp-photo-preview');
+    prev.src=empCaptured; prev.style.display='block';
+    document.getElementById('emp-photo-ok').style.display='block';
+    toast('📁 Photo uploaded!');
+  };
+  reader.readAsDataURL(file);
+}
+ 
+function stopAllCams() {
+  if(mainStream){ mainStream.getTracks().forEach(t=>t.stop()); mainStream=null; }
+  if(empStream){ empStream.getTracks().forEach(t=>t.stop()); empStream=null; }
+}
+ 
+// ═══════════════════════════════
+// PUNCH PAGE
+// ═══════════════════════════════
+function loadPunchPage() {
+  const now=new Date();
+  document.getElementById('punch-date-info').textContent = DAYS[now.getDay()]+' • '+fmtDate(today())+' • Mogili Constructions';
+  // populate emp select
+  const emps=getEmps().filter(e=>e.status==='active');
+  const sel=document.getElementById('punch-emp-select');
+  sel.innerHTML='<option value="">-- Choose Employee --</option>'+emps.map(e=>`<option value="${e.id}">${e.name} — ${e.role}</option>`).join('');
+  document.getElementById('punch-info').style.display='none';
+  renderTodayFeed();
+}
+ 
+function updatePunchInfo() {
+  const id=document.getElementById('punch-emp-select').value;
+  const pi=document.getElementById('punch-info');
+  if(!id){ pi.style.display='none'; return; }
+  const emp=getEmps().find(e=>e.id===id);
+  if(!emp){ pi.style.display='none'; return; }
+  pi.style.display='flex';
+  const pImg=document.getElementById('punch-emp-photo');
+  if(emp.photo){ pImg.src=emp.photo; pImg.style.display='block'; }
+  else { pImg.style.display='none'; }
+  document.getElementById('punch-emp-name').textContent=emp.name;
+  document.getElementById('punch-emp-role').textContent=emp.role;
+  document.getElementById('punch-wage').textContent=rupees(emp.wage)+'/day';
+  const todayAtt=getAtt().filter(a=>a.empId===id&&a.date===today());
+  const statusEl=document.getElementById('punch-today-status');
+  if(todayAtt.length>0){
+    const a=todayAtt[todayAtt.length-1];
+    const bc=a.status==='present'?'b-green':a.status==='half'?'b-gold':'b-red';
+    const lbl=a.status==='half'?'Half Day':a.status.charAt(0).toUpperCase()+a.status.slice(1);
+    statusEl.innerHTML=`<span class="badge ${bc}">${lbl}</span>`;
+  } else {
+    statusEl.innerHTML='<span class="badge b-orange">Not Marked</span>';
+  }
+  const allAtt=getAtt().filter(a=>a.empId===id).sort((a,b)=>b.savedAt.localeCompare(a.savedAt));
+  document.getElementById('punch-last').textContent=allAtt.length>0?(fmtDate(allAtt[0].date)+' '+allAtt[0].time):'Never';
+}
+ 
+function submitPunch() {
+  const empId=document.getElementById('punch-emp-select').value;
+  const place=document.getElementById('p-place').value.trim();
+  const workType=document.getElementById('p-worktype').value;
+  const attType=document.getElementById('p-atttype').value;
+  if(!empId){ toast('Please select a worker.','error'); return; }
+  if(!place){ toast('Enter work site / place.','error'); return; }
+  if(!workType){ toast('Select work type.','error'); return; }
+ 
+  const emp=getEmps().find(e=>e.id===empId);
+  const att=getAtt();
+  // remove existing for today
+  const filtered=att.filter(a=>!(a.empId===empId&&a.date===today()));
+  const record={
+    id:uid(), empId, date:today(), day:getDay(today()),
+    status:attType, place, workType,
+    photo:mainCaptured||null,
+    time:fmtTime(),
+    savedAt:new Date().toISOString()
+  };
+  filtered.push(record);
+  save(K.ATT, filtered);
+  toast('✅ Attendance marked for '+emp.name+'!');
+  // reset
+  retakePhoto('main');
+  document.getElementById('punch-emp-select').value='';
+  document.getElementById('punch-info').style.display='none';
+  document.getElementById('p-place').value='';
+  document.getElementById('p-worktype').value='';
+  updatePunchInfo();
+  renderTodayFeed();
+}
+ 
+function renderTodayFeed() {
+  const todayAtt=getAtt().filter(a=>a.date===today()).sort((a,b)=>b.savedAt.localeCompare(a.savedAt));
+  const emps=getEmps();
+  const feed=document.getElementById('today-punch-feed');
+  if(todayAtt.length===0){
+    feed.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px">No punches yet today.</div>';
+    return;
+  }
+  feed.innerHTML=todayAtt.map(a=>{
+    const emp=emps.find(e=>e.id===a.empId);
+    const bc=a.status==='present'?'b-green':a.status==='half'?'b-gold':'b-red';
+    const lbl=a.status==='half'?'Half Day':a.status.charAt(0).toUpperCase()+a.status.slice(1);
+    const photoEl=a.photo
+      ? `<img class="punch-thumb" src="${a.photo}" />`
+      : `<div class="punch-thumb-placeholder">${emp?initials(emp.name):'?'}</div>`;
+    return `<div class="punch-entry">
+      ${photoEl}
+      <div style="flex:1">
+        <div class="punch-name">${emp?emp.name:'Unknown'}</div>
+        <div class="punch-meta">${emp?emp.role:''} • ${a.time||''}</div>
+        <div class="punch-meta">${a.place}</div>
+      </div>
+      <span class="badge ${bc}">${lbl}</span>
+    </div>`;
+  }).join('');
+}
+ 
+// ═══════════════════════════════
+// EMPLOYEES
+// ═══════════════════════════════
+function loadEmployees() {
+  const emps=getEmps();
+  const grid=document.getElementById('emp-grid');
+  if(emps.length===0){
+    grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">👷</div><h3>No workers yet</h3><p>Click "Add Worker" to get started.</p></div>';
+    return;
+  }
+  grid.innerHTML=emps.map(emp=>{
+    const photoEl=emp.photo
+      ? `<img class="emp-photo" src="${emp.photo}" />`
+      : `<div class="emp-photo-placeholder">${initials(emp.name)}</div>`;
+    const att=getAtt().filter(a=>a.empId===emp.id);
+    const pres=att.filter(a=>a.status==='present').length;
+    const sc=emp.status==='active'?'b-green':'b-red';
+    return `<div class="emp-card">
+      ${photoEl}
+      <div class="emp-card-name">${emp.name}</div>
+      <div class="emp-card-role">${emp.role} <span class="badge ${sc}" style="margin-left:4px">${emp.status}</span></div>
+      <div class="emp-card-info">
+        <span>💰 ${rupees(emp.wage)}/day</span>
+        ${emp.phone?`<span>📱 ${emp.phone}</span>`:''}
+        ${emp.village?`<span>🏘 ${emp.village}</span>`:''}
+        <span>✅ ${pres} days present</span>
+      </div>
+      <div class="emp-card-actions">
+        <button class="btn btn-ghost btn-sm" onclick="viewEmp('${emp.id}')">View</button>
+        <button class="btn btn-red btn-sm" onclick="deleteEmp('${emp.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+ 
+function openAddEmp() {
+  ['e-name','e-phone','e-village','e-id'].forEach(id=>document.getElementById(id).value='');
+  ['e-role','e-status'].forEach(id=>document.getElementById(id).value=id==='e-status'?'active':'');
+  document.getElementById('e-wage').value='';
+  document.getElementById('e-join').value=today();
+  empCaptured=null;
+  document.getElementById('emp-photo-preview').style.display='none';
+  document.getElementById('emp-photo-ok').style.display='none';
+  document.getElementById('emp-cam-overlay').style.display='flex';
+  document.getElementById('btn-emp-start').style.display='flex';
+  document.getElementById('btn-emp-cap').style.display='none';
+  openModal('modal-add-emp');
+}
+ 
+function saveEmployee() {
+  const name=document.getElementById('e-name').value.trim();
+  const role=document.getElementById('e-role').value;
+  const wage=document.getElementById('e-wage').value;
+  if(!name||!role||!wage){ toast('Fill Name, Role and Wage.','error'); return; }
+  const emp={
+    id:uid(), name, role, wage:Number(wage),
+    phone:document.getElementById('e-phone').value.trim(),
+    village:document.getElementById('e-village').value.trim(),
+    idNo:document.getElementById('e-id').value.trim(),
+    joinDate:document.getElementById('e-join').value,
+    status:document.getElementById('e-status').value,
+    photo:empCaptured||null,
+    createdAt:new Date().toISOString()
+  };
+  const emps=getEmps(); emps.push(emp); save(K.EMP,emps);
+  stopAllCams();
+  closeModal('modal-add-emp');
+  loadEmployees();
+  refreshSelects();
+  toast('✅ Worker "'+name+'" added!');
+}
+ 
+function viewEmp(id) {
+  const emp=getEmps().find(e=>e.id===id);
+  if(!emp) return;
+  const att=getAtt().filter(a=>a.empId===id);
+  const pres=att.filter(a=>a.status==='present').length;
+  const abs=att.filter(a=>a.status==='absent').length;
+  const half=att.filter(a=>a.status==='half').length;
+  const totalPaid=getSal().filter(p=>p.empId===id).reduce((s,p)=>s+Number(p.amount),0);
+  const photoEl=emp.photo
+    ? `<img src="${emp.photo}" style="width:90px;height:90px;border-radius:16px;object-fit:cover;border:2px solid var(--orange);margin-bottom:10px" />`
+    : `<div style="width:90px;height:90px;border-radius:16px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;color:var(--orange);margin-bottom:10px">${initials(emp.name)}</div>`;
+  document.getElementById('view-emp-body').innerHTML=`
+    <div style="text-align:center;margin-bottom:18px">${photoEl}
+      <div style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700">${emp.name}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px">${emp.role}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
+      <div class="stat-card stat-g"><div class="stat-lbl">Present</div><div class="stat-val" style="font-size:24px">${pres}</div></div>
+      <div class="stat-card stat-r"><div class="stat-lbl">Absent</div><div class="stat-val" style="font-size:24px">${abs}</div></div>
+      <div class="stat-card stat-b"><div class="stat-lbl">Half Day</div><div class="stat-val" style="font-size:24px">${half}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div class="stat-card stat-o"><div class="stat-lbl">Daily Wage</div><div class="stat-val" style="font-size:20px">${rupees(emp.wage)}</div></div>
+      <div class="stat-card stat-g"><div class="stat-lbl">Total Paid</div><div class="stat-val" style="font-size:20px">${rupees(totalPaid)}</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text2)">
+      ${emp.phone?`<div style="display:flex;justify-content:space-between"><span>Phone</span><span style="color:var(--text)">${emp.phone}</span></div>`:''}
+      ${emp.village?`<div style="display:flex;justify-content:space-between"><span>Village</span><span style="color:var(--text)">${emp.village}</span></div>`:''}
+      ${emp.idNo?`<div style="display:flex;justify-content:space-between"><span>ID No.</span><span style="color:var(--text)">${emp.idNo}</span></div>`:''}
+      ${emp.joinDate?`<div style="display:flex;justify-content:space-between"><span>Joined</span><span style="color:var(--text)">${fmtDate(emp.joinDate)}</span></div>`:''}
+    </div>
+  `;
+  openModal('modal-view-emp');
+}
+ 
+function deleteEmp(id) {
+  if(!confirm('Delete this worker and all their records?')) return;
+  save(K.EMP, getEmps().filter(e=>e.id!==id));
+  save(K.ATT, getAtt().filter(a=>a.empId!==id));
+  loadEmployees(); refreshSelects();
+  toast('Worker deleted.','error');
+}
+ 
+// ═══════════════════════════════
+// SALARIES
+// ═══════════════════════════════
+function loadSalaries() {
+  refreshSelects();
+  const emps=getEmps(), sal=getSal();
+  const totalEst=emps.reduce((s,e)=>s+Number(e.wage)*26,0);
+  document.getElementById('sal-total').textContent=rupees(totalEst);
+  const monthStr=today().slice(0,7);
+  const monthPaid=sal.filter(p=>p.date.startsWith(monthStr)).reduce((s,p)=>s+Number(p.amount),0);
+  const allPaid=sal.reduce((s,p)=>s+Number(p.amount),0);
+  document.getElementById('sal-paid-month').textContent=rupees(monthPaid);
+  document.getElementById('sal-remaining').textContent=rupees(Math.max(0,totalEst-monthPaid));
+ 
+  const tbody=document.getElementById('sal-table');
+  if(!emps.length){ tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">No workers.</td></tr>'; }
+  else {
+    tbody.innerHTML=emps.map(emp=>{
+      const monthly=Number(emp.wage)*26;
+      const paid=sal.filter(p=>p.empId===emp.id).reduce((s,p)=>s+Number(p.amount),0);
+      const photoEl=emp.photo?`<img class="att-thumb" src="${emp.photo}" />`:`<div style="width:36px;height:36px;border-radius:7px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--orange)">${initials(emp.name)}</div>`;
+      return `<tr><td>${photoEl}</td><td><b>${emp.name}</b></td><td>${emp.role}</td><td>${rupees(emp.wage)}</td><td>${rupees(monthly)}</td><td style="color:var(--green)">${rupees(paid)}</td><td><button class="btn btn-ghost btn-sm" onclick="openWage('${emp.id}','${emp.wage}')">Edit</button></td></tr>`;
+    }).join('');
+  }
+ 
+  document.getElementById('sal-date').value=today();
+  const hist=document.getElementById('sal-history');
+  const pays=[...sal].reverse();
+  if(!pays.length){ hist.innerHTML='<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text3)">No payments yet.</td></tr>'; }
+  else {
+    hist.innerHTML=pays.map(p=>{
+      const emp=emps.find(e=>e.id===p.empId);
+      return `<tr><td>${fmtDate(p.date)}</td><td>${emp?emp.name:'?'}</td><td style="color:var(--green)"><b>${rupees(p.amount)}</b></td><td><span class="badge b-blue">${p.mode}</span></td><td>${p.note||'—'}</td></tr>`;
+    }).join('');
+  }
+}
+ 
+function openWage(id,wage){ document.getElementById('wage-id').value=id; document.getElementById('wage-val').value=wage; openModal('modal-wage'); }
+function updateWage(){
+  const id=document.getElementById('wage-id').value;
+  const wage=Number(document.getElementById('wage-val').value);
+  if(!wage){ toast('Enter valid wage.','error'); return; }
+  save(K.EMP, getEmps().map(e=>e.id===id?{...e,wage}:e));
+  closeModal('modal-wage'); loadSalaries(); toast('Wage updated!');
+}
+function recordPayment(){
+  const empId=document.getElementById('sal-emp-sel').value;
+  const amt=document.getElementById('sal-amt').value;
+  const date=document.getElementById('sal-date').value;
+  const mode=document.getElementById('sal-mode').value;
+  const note=document.getElementById('sal-note').value;
+  if(!empId||!amt||!date){ toast('Fill Employee, Amount and Date.','error'); return; }
+  const pays=getSal();
+  pays.push({id:uid(),empId,amount:Number(amt),date,mode,note,savedAt:new Date().toISOString()});
+  save(K.SAL,pays);
+  document.getElementById('sal-amt').value=''; document.getElementById('sal-note').value='';
+  loadSalaries(); toast('✅ Payment recorded!');
+}
+ 
+// ═══════════════════════════════
+// RECORDS
+// ═══════════════════════════════
+function loadRecords() {
+  refreshSelects();
+  const empF=document.getElementById('rec-emp-f').value;
+  const monF=document.getElementById('rec-month-f').value;
+  let att=getAtt();
+  if(empF) att=att.filter(a=>a.empId===empF);
+  if(monF) att=att.filter(a=>a.date.startsWith(monF));
+  att.sort((a,b)=>b.date.localeCompare(a.date)||b.savedAt.localeCompare(a.savedAt));
+  const emps=getEmps();
+  const tbody=document.getElementById('rec-table');
+  if(!att.length){ tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text3)">No records found.</td></tr>'; return; }
+  tbody.innerHTML=att.map(a=>{
+    const emp=emps.find(e=>e.id===a.empId);
+    const bc=a.status==='present'?'b-green':a.status==='half'?'b-gold':'b-red';
+    const lbl=a.status==='half'?'Half Day':a.status.charAt(0).toUpperCase()+a.status.slice(1);
+    const photoEl=a.photo?`<img class="att-thumb" src="${a.photo}" title="Photo proof" />`:`<div style="width:36px;height:36px;border-radius:7px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:18px">👤</div>`;
+    return `<tr>${''}<td>${photoEl}</td><td>${fmtDate(a.date)}</td><td style="color:var(--text2)">${a.day||getDay(a.date)}</td><td><b>${emp?emp.name:'?'}</b></td><td><span class="badge ${bc}">${lbl}</span></td><td style="color:var(--text2)">${a.place||'—'}</td><td style="color:var(--text2)">${a.workType||'—'}</td><td style="color:var(--text3)">${a.time||'—'}</td></tr>`;
+  }).join('');
+}
+ 
+// ═══════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════
+function loadDashboard() {
+  const now=new Date();
+  const hr=now.getHours();
+  const greet=hr<12?'Good Morning 🌅':hr<17?'Good Afternoon ☀️':'Good Evening 🌙';
+  document.getElementById('dash-greeting').textContent=greet;
+  document.getElementById('dash-date').textContent=DAYS[now.getDay()]+', '+now.getDate()+' '+MONS[now.getMonth()]+' '+now.getFullYear()+' — Mogili Village, AP';
+ 
+  const emps=getEmps(); const att=getAtt(); const sal=getSal();
+  const active=emps.filter(e=>e.status==='active');
+  const todayAtt=att.filter(a=>a.date===today());
+  const pres=todayAtt.filter(a=>a.status==='present').length;
+  const absent=todayAtt.filter(a=>a.status==='absent').length;
+  const monthPaid=sal.filter(p=>p.date.startsWith(today().slice(0,7))).reduce((s,p)=>s+Number(p.amount),0);
+ 
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card stat-o"><div class="stat-lbl">Total Workers</div><div class="stat-val">${emps.length}</div><div class="stat-sub">${active.length} active</div></div>
+    <div class="stat-card stat-g"><div class="stat-lbl">Present Today</div><div class="stat-val">${pres}</div><div class="stat-sub">of ${active.length}</div></div>
+    <div class="stat-card stat-r"><div class="stat-lbl">Absent Today</div><div class="stat-val">${absent}</div><div class="stat-sub">marked absent</div></div>
+    <div class="stat-card stat-b"><div class="stat-lbl">Salary Paid (Month)</div><div class="stat-val" style="font-size:22px">${rupees(monthPaid)}</div><div class="stat-sub">this month</div></div>
+  `;
+ 
+  // punch log
+  const punchLog=document.getElementById('dash-punch-log');
+  const recent=todayAtt.sort((a,b)=>b.savedAt.localeCompare(a.savedAt)).slice(0,6);
+  if(!recent.length){
+    punchLog.innerHTML='<div class="empty-state" style="padding:20px"><div class="empty-icon">📋</div><p>No attendance today yet.</p></div>';
+  } else {
+    punchLog.innerHTML=recent.map(a=>{
+      const emp=emps.find(e=>e.id===a.empId);
+      const bc=a.status==='present'?'b-green':a.status==='half'?'b-gold':'b-red';
+      const lbl=a.status==='half'?'Half Day':a.status.charAt(0).toUpperCase()+a.status.slice(1);
+      const photoEl=a.photo?`<img class="punch-thumb" src="${a.photo}" />`:`<div class="punch-thumb-placeholder">${emp?initials(emp.name):'?'}</div>`;
+      return `<div class="punch-entry">${photoEl}<div style="flex:1"><div class="punch-name">${emp?emp.name:'?'}</div><div class="punch-meta">${a.time||''} • ${a.place||''}</div></div><span class="badge ${bc}">${lbl}</span></div>`;
+    }).join('');
+  }
+ 
+  // salary summary
+  const totalEst=active.reduce((s,e)=>s+Number(e.wage)*26,0);
+  document.getElementById('dash-sal-summary').innerHTML=`
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px">Monthly Estimate</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--orange)">${rupees(totalEst)}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="stat-card stat-g"><div class="stat-lbl">Paid</div><div class="stat-val" style="font-size:18px">${rupees(monthPaid)}</div></div>
+      <div class="stat-card stat-r"><div class="stat-lbl">Remaining</div><div class="stat-val" style="font-size:18px">${rupees(Math.max(0,totalEst-monthPaid))}</div></div>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--text3)">${active.length} active workers × avg ${active.length?rupees(Math.round(active.reduce((s,e)=>s+Number(e.wage),0)/active.length)):rupees(0)}/day</div>
+  `;
+}
+ 
+// ═══════════════════════════════
+// HELPERS
+// ═══════════════════════════════
+function refreshSelects() {
+  const emps=getEmps();
+  const opts=emps.map(e=>`<option value="${e.id}">${e.name} (${e.role})</option>`).join('');
+  [['sal-emp-sel',''],['rec-emp-f','<option value="">All Employees</option>']].forEach(([id,prefix])=>{
+    const el=document.getElementById(id); if(el) el.innerHTML=prefix+opts;
+  });
+}
+ 
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  if(id==='modal-add-emp') stopAllCams();
+}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m){m.classList.remove('open');stopAllCams();}}));
+ 
+// ═══════════════════════════════
+// INIT
+// ═══════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{ loadDashboard(); refreshSelects(); });
+window.addEventListener('beforeunload', stopAllCams);
+</script>
+</body>
+</html>
+ 
